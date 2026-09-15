@@ -34,6 +34,11 @@ export default {
     }
 
     return withCors(res, origin, allowedOrigins);
+  },
+
+  // Cron Trigger — see [triggers] in wrangler.toml
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(heartbeat(env));
   }
 };
 
@@ -108,6 +113,33 @@ async function handleGetHistorie(env) {
   const r = await supa(env, '/rest/v1/planning_historie?order=gewijzigd_op.desc&limit=60&select=*');
   if (!r.ok) return passthrough(r);
   return json(await r.json());
+}
+
+// ── CRON HEARTBEAT ────────────────────────────────────────────────────
+// Supabase pauzeert free-tier projecten na ~7 dagen zonder activiteit. Deze
+// cron tikt de DB aan om dat te voorkomen. Bedoeld als vervanging van de
+// GitHub Action supabase-heartbeat.yml, die GitHub uitzet na 60 dagen zonder
+// repo-activiteit — Cloudflare kent zo'n regel niet.
+//
+// LET OP (15-09-2026): de trigger staat wél geregistreerd bij Cloudflare maar
+// wordt niet afgevuurd — over 4 slots op */2 geen enkele invocation, met een
+// bewezen werkende `wrangler tail` meekijkend. De handler zelf is lokaal
+// geverifieerd via `wrangler dev --test-scheduled` + GET /__scheduled.
+// Zolang dat niet opgelost is, blijft de GitHub Action de echte heartbeat.
+
+async function heartbeat(env) {
+  // Upsert op vaste id=1, zodat de tabel op precies één rij blijft staan en
+  // `select pinged_at from heartbeat` altijd toont wanneer de cron laatst liep.
+  const r = await supa(env, '/rest/v1/heartbeat?on_conflict=id', {
+    method: 'POST',
+    headers: { ...JSON_HEADERS, Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 1, pinged_at: new Date().toISOString() }),
+  });
+  if (!r.ok) {
+    console.error(`heartbeat failed: ${r.status} ${await r.text()}`);
+    throw new Error(`heartbeat ${r.status}`);   // markeert de cron-run als failed
+  }
+  console.log('heartbeat ok');
 }
 
 // ── AUTH MIDDLEWARE ─────────────────────────────────────────────────────────
