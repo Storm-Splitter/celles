@@ -1,6 +1,6 @@
 // Celles API — Cloudflare Worker
-// Proxies all Supabase access through a server with the service-role key,
-// guarded by a shared-password login that returns an HMAC-signed bearer token.
+// Reads and writes the planning in Cloudflare D1 (binding DB), guarded by a
+// shared-password login that returns an HMAC-signed bearer token.
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
@@ -34,11 +34,6 @@ export default {
     }
 
     return withCors(res, origin, allowedOrigins);
-  },
-
-  // Cron Trigger — see [triggers] in wrangler.toml
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(heartbeat(env));
   }
 };
 
@@ -64,9 +59,10 @@ async function handleLogin(request, env) {
 async function handleGetPlanning(url, env) {
   const jaar = url.searchParams.get('jaar');
   if (!jaar || !/^\d{4}$/.test(jaar)) return json({ error: 'invalid_jaar' }, 400);
-  const r = await supa(env, `/rest/v1/planning?jaar=eq.${jaar}&order=week.asc&select=*`);
-  if (!r.ok) return passthrough(r);
-  return json(await r.json());
+  const { results } = await env.DB.prepare(
+    'SELECT * FROM planning WHERE jaar = ? ORDER BY week'
+  ).bind(Number(jaar)).all();
+  return json(results);
 }
 
 async function handleSavePlanning(request, env, user) {
@@ -92,54 +88,33 @@ async function handleSavePlanning(request, env, user) {
     opmerking: next.opmerking || null,
   };
 
-  const hRes = await supa(env, '/rest/v1/planning_historie', {
-    method: 'POST',
-    headers: { ...JSON_HEADERS, Prefer: 'return=minimal' },
-    body: JSON.stringify(historieRow),
-  });
-  if (!hRes.ok) return passthrough(hRes);
-
-  const pRes = await supa(env, '/rest/v1/planning?on_conflict=jaar,week', {
-    method: 'POST',
-    headers: { ...JSON_HEADERS, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify(planningRow),
-  });
-  if (!pRes.ok) return passthrough(pRes);
+  // batch() draait als één transactie: historie en planning slagen samen of falen samen.
+  const h = historieRow, p = planningRow;
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO planning_historie
+         (gewijzigd_door, jaar, week, wie_oud, wie_nieuw, status_oud, status_nieuw,
+          bijz_oud, bijz_nieuw, opmerking_oud, opmerking_nieuw)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(h.gewijzigd_door, h.jaar, h.week, h.wie_oud, h.wie_nieuw, h.status_oud, h.status_nieuw,
+           h.bijz_oud, h.bijz_nieuw, h.opmerking_oud, h.opmerking_nieuw),
+    env.DB.prepare(
+      `INSERT INTO planning (jaar, week, wie, status, bijz, opmerking)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (jaar, week) DO UPDATE SET
+         wie = excluded.wie, status = excluded.status,
+         bijz = excluded.bijz, opmerking = excluded.opmerking`
+    ).bind(p.jaar, p.week, p.wie, p.status, p.bijz, p.opmerking),
+  ]);
 
   return json({ ok: true });
 }
 
 async function handleGetHistorie(env) {
-  const r = await supa(env, '/rest/v1/planning_historie?order=gewijzigd_op.desc&limit=60&select=*');
-  if (!r.ok) return passthrough(r);
-  return json(await r.json());
-}
-
-// ── CRON HEARTBEAT ────────────────────────────────────────────────────
-// Supabase pauzeert free-tier projecten na ~7 dagen zonder activiteit. Deze
-// cron tikt de DB aan om dat te voorkomen. Bedoeld als vervanging van de
-// GitHub Action supabase-heartbeat.yml, die GitHub uitzet na 60 dagen zonder
-// repo-activiteit — Cloudflare kent zo'n regel niet.
-//
-// LET OP (15-09-2026): de trigger staat wél geregistreerd bij Cloudflare maar
-// wordt niet afgevuurd — over 4 slots op */2 geen enkele invocation, met een
-// bewezen werkende `wrangler tail` meekijkend. De handler zelf is lokaal
-// geverifieerd via `wrangler dev --test-scheduled` + GET /__scheduled.
-// Zolang dat niet opgelost is, blijft de GitHub Action de echte heartbeat.
-
-async function heartbeat(env) {
-  // Upsert op vaste id=1, zodat de tabel op precies één rij blijft staan en
-  // `select pinged_at from heartbeat` altijd toont wanneer de cron laatst liep.
-  const r = await supa(env, '/rest/v1/heartbeat?on_conflict=id', {
-    method: 'POST',
-    headers: { ...JSON_HEADERS, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ id: 1, pinged_at: new Date().toISOString() }),
-  });
-  if (!r.ok) {
-    console.error(`heartbeat failed: ${r.status} ${await r.text()}`);
-    throw new Error(`heartbeat ${r.status}`);   // markeert de cron-run als failed
-  }
-  console.log('heartbeat ok');
+  const { results } = await env.DB.prepare(
+    'SELECT * FROM planning_historie ORDER BY gewijzigd_op DESC LIMIT 60'
+  ).all();
+  return json(results);
 }
 
 // ── AUTH MIDDLEWARE ─────────────────────────────────────────────────────────
@@ -152,23 +127,6 @@ async function requireAuth(request, env, next) {
   if (!payload) return json({ error: 'unauthorized' }, 401);
   if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return json({ error: 'expired' }, 401);
   return next(payload);
-}
-
-// ── SUPABASE PROXY ──────────────────────────────────────────────────────────
-
-async function supa(env, path, init = {}) {
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  const headers = {
-    apikey: key,
-    Authorization: `Bearer ${key}`,
-    ...(init.headers || {}),
-  };
-  return fetch(env.SUPABASE_URL + path, { ...init, headers });
-}
-
-async function passthrough(r) {
-  const text = await r.text();
-  return new Response(text, { status: r.status, headers: JSON_HEADERS });
 }
 
 // ── CRYPTO: PASSWORDS (PBKDF2-SHA256) ──────────────────────────────────────

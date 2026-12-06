@@ -4,11 +4,12 @@ compatibility_date = "2026-05-15"
 
 [vars]
 ALLOWED_ORIGINS = "https://www.celles.nl,https://celles.nl,http://localhost:8000,http://127.0.0.1:8000"
-SUPABASE_URL = "https://jnnbawgcztqafrwfvpsm.supabase.co"
 SESSION_TTL_DAYS = "30"
 
-[triggers]
-crons = ["0 8 * * 1,4"]   # maandag + donderdag 08:00 UTC — Supabase wakker houden
+[[d1_databases]]
+binding = "DB"
+database_name = "celles"
+database_id = "90088f58-1225-4a75-a73e-69d602b50144"
 
 [observability]
 enabled = true

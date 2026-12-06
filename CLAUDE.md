@@ -45,18 +45,18 @@ A week is **Beschikbaar** iff: not in the past AND (`status === 'GEEN GEBRUIK'` 
 
 - **Frontend**: GitHub repo `Storm-Splitter/celles`, GitHub Pages with CNAME `www.celles.nl`. Single-file `index.html`.
 - **API**: Cloudflare Worker `celles-api` at `https://celles-api.vandenacker.workers.dev`. Source in `worker/`. Workers.dev subdomain: `vandenacker`.
-- **Database**: Supabase project `jnnbawgcztqafrwfvpsm` ("Storm-Splitter's Org").
-  - Real-data tables `planning`, `planning_historie`: RLS on, **no** anon policies — service-role only (worker bypasses RLS).
-  - `heartbeat`: throwaway ping table (`id` + `pinged_at`), tapped 2×/week by the `supabase-heartbeat.yml` GitHub Action **with the anon key** to keep the free-tier project from auto-pausing. RLS on, with permissive anon insert/select/delete policies so the Action keeps working. Deliberately **not** switched to the service-role key — don't spread that key into GitHub for a throwaway table. `/api/health` does NOT touch the DB, so it can't replace the heartbeat.
+- **Database**: Cloudflare **D1** database `celles` (id `90088f58-1225-4a75-a73e-69d602b50144`, region WEUR), binding `DB`. Tables `planning` (unique `jaar,week`) and `planning_historie`; schema in `worker/schema.sql`. Only the worker can reach it.
+  - Migrated from Supabase on 2026-12-06 because the free tier paused after ~7 days of inactivity and the GitHub heartbeat kept getting disabled. D1 doesn't pause: **no heartbeat needed**, don't add one back.
+  - Old Supabase project `jnnbawgcztqafrwfvpsm` kept for a few weeks as a read-only backup, then to be deleted by Wouter.
+- **Wrangler login**: must be the proton account (`npx wrangler whoami`). The same machine is also used for PKW (`wouter@pkw.nl`), so check before every deploy.
 
 ### Worker secrets (Wrangler)
 - `APP_PASSWORD_HASH` — PBKDF2-100k. **Workers cap iterations at 100k; do NOT raise.** Format `iter:saltB64:hashB64`.
 - `SESSION_SECRET` — HMAC-SHA256 key, 32 random bytes base64.
-- `SUPABASE_SERVICE_ROLE_KEY` — legacy service_role JWT.
 
 ### Worker env vars (`wrangler.toml [vars]`)
 - `ALLOWED_ORIGINS` — includes `localhost:8000` for local previews; harmless in prod.
-- `SUPABASE_URL`, `SESSION_TTL_DAYS=30`.
+- `SESSION_TTL_DAYS=30`.
 
 ### Endpoints
 - `POST /api/login` — `{name, password}` → `{token, name, exp}`
@@ -67,19 +67,20 @@ A week is **Beschikbaar** iff: not in the past AND (`status === 'GEEN GEBRUIK'` 
 
 ### Common commands
 ```powershell
-cd C:\Users\woute\sites\celles\worker
+cd "C:\Claude\Repos Prive\celles\worker"
 npx wrangler deploy
 npx wrangler secret put NAME            # interactive
 node scripts/hash-password.mjs '<pwd>'  # produces APP_PASSWORD_HASH
 node scripts/gen-secret.mjs             # produces SESSION_SECRET
+npx wrangler d1 execute celles --remote --command "select ..."   # query/patch data directly
+npx wrangler d1 export celles --remote --output backup.sql        # backup
 ```
+
+Bulk data changes (e.g. the yearly pre-assignment) can go straight into D1 with SQL, but then they don't show in the app's Geschiedenis. Add matching `planning_historie` rows if that matters.
 
 Local preview: `python -m http.server 8000` in repo root → `http://localhost:8000/`.
 
-### Supabase Management API
-- Endpoint: `https://api.supabase.com/v1/projects/jnnbawgcztqafrwfvpsm/...`
-- Auth: PAT from https://supabase.com/dashboard/account/tokens. Wouter revokes after each use (good hygiene). Ask for a new one when needed.
-- Useful: `/api-keys` (returns anon + service_role), `/database/query` (run SQL).
+GitHub repo is owned by the `Storm-Splitter` gh account; `gh` usually runs as `Wouter-PKW` (read-only here), so switch accounts for admin actions.
 
 ## Working with Wouter
 
