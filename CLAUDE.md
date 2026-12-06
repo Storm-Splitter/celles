@@ -27,14 +27,19 @@ A week is **Beschikbaar** iff: not in the past AND (`status === 'GEEN GEBRUIK'` 
 
 ## UX decisions worth remembering
 
-- **Past weeks hidden** in the current year, but **fully shown** for past years (so historical context is preserved). Driven by `isPast(w)` which respects `YEAR`.
-- **Vacation name** is a centered bar across the 7 day-columns (`grid-column: 2 / 9`), always rendered (uniform row height).
-- **Holiday names** are absolutely positioned within day cells so they don't shift day-number alignment. All day numbers live in a uniform 27×27 `.day-mark` container.
-- **All 7 day columns are 1fr** on both desktop and mobile — weekends used to be fixed-width.
-- **`bijz` filtered against feestdagen**: if someone typed "HEMELVAARTSDAG" into `bijz` but that feestdag is already shown per-day, suppress it from the bar (substring match, case-insensitive). Data unchanged; display only.
-- **Stat cards at the bottom**, below the calendar — summary/navigation, not the primary view.
-- **Stat cards are clickable** — they filter the calendar.
-- **Mobile**: wie as initials (`F&S` / `P&M` / `W&R`) via splitting on `" en "`. Status pill shows "Vrij" (short) instead of "Beschikbaar" for space.
+The users are older couples: **large text (≥12px everywhere, day numbers 19px), 48px buttons with words, status always spelled out in words** — never rely on colour alone. Redesigned December 2026.
+
+- **One visual channel per meaning** (the core of the design):
+  - **Colour = wie** (the week's bar): oranje F&S, blauw P&M, groen W&R. Tokens `--f/--p/--w` (+ `-tint`, `-soft`, `-ink`).
+  - **Fill = hoe zeker**: solid = ZEKER, diagonal stripes = MISSCHIEN, light tint = no status yet.
+  - **Vrij** has its own colour (paars, dashed border, `--vrij*`) so a free week never looks like a couple's.
+  - **Schoolvakantie** = amber strip *above* the days (per day, not per week) + name under the week number. **Feestdag** = red circle on the day. **Vandaag** = ring + black week number.
+- **"Wij willen deze week"** on free weeks opens the edit modal pre-filled with the logged-in couple + ZEKER; the user still confirms with Opslaan.
+- **Past weeks hidden** in the current year, but **fully shown** for past years. Driven by `isPast(w)` which respects `YEAR`. `YEAR` defaults to the current year.
+- **Holiday/vacation lookups use the day's own year** (`feestdag(d)`, `vacatieOpDag(d)`), so week 53 / week 1 across New Year show correctly. Add next year's `FEESTDAGEN` / `SCHOOLVAKANTIES` (regio midden, rijksoverheid.nl) each autumn.
+- **`bijz` filtered against feestdagen**: a typed "HEMELVAARTSDAG" that is already shown per-day is suppressed. Data unchanged; display only.
+- **Stat cards at the bottom** (vrij + per couple), clickable to filter. Family filter/count excludes weeks that couple released.
+- Design mock-up: claude.ai artifact "Celles planning — kleurvoorstel".
 
 ## Scoping rules
 

@@ -11,27 +11,19 @@
     --surface: rgba(255,255,255,0.82);
     --border: rgba(0,0,0,0.08);
     --border-strong: rgba(0,0,0,0.14);
-    --ink: #1d1d1f;
-    --ink-2: #6e6e73;
-    --ink-3: #aeaeb2;
+    --ink: #1C1B19;
+    --ink-2: #55524C;
+    --ink-3: #6B6862;
     --accent: #0071e3;
-    --fons:   #ff6b35;
-    --paul:   #007aff;
-    --wouter: #30b050;
-    --fons-bg:   rgba(255,107,53,0.10);
-    --paul-bg:   rgba(0,122,255,0.10);
-    --wouter-bg: rgba(48,176,80,0.10);
-    --fons-row:   rgba(255,107,53,0.045);
-    --paul-row:   rgba(0,122,255,0.045);
-    --wouter-row: rgba(48,176,80,0.045);
-    --fons-wknd:   rgba(255,107,53,0.18);
-    --paul-wknd:   rgba(0,122,255,0.18);
-    --wouter-wknd: rgba(48,176,80,0.18);
-    --wknd-neutral: rgba(0,0,0,0.055);
-    --zeker-bg: rgba(52,199,89,0.12); --zeker-fg: #1d7a35;
-    --misschien-bg: rgba(255,149,0,0.12); --misschien-fg: #a05000;
-    --geen-bg: rgba(142,142,147,0.12); --geen-fg: #6e6e73;
-    --avail: #0d8a82; --avail-bg: rgba(20,184,166,0.14); --avail-row: rgba(20,184,166,0.06); --avail-wknd: rgba(20,184,166,0.18);
+    --line: #E6E2DA;
+    /* Kleur = wie is aan de beurt */
+    --f: #E8590C; --f-tint: #FDE5D6; --f-soft: #F6B48C; --f-ink: #8A3207;
+    --p: #1F5FD1; --p-tint: #DCE7FB; --p-soft: #A9C2F0; --p-ink: #173F8A;
+    --w: #2B8A3E; --w-tint: #DDF1E1; --w-soft: #9ED3A9; --w-ink: #1C5C29;
+    /* Vrij = eigen kleur, nooit een stel */
+    --vrij: #5B3FD1; --vrij-bd: #6D4AE0; --vrij-bg: #F1EDFF; --vrij-ink: #3B2E7A;
+    /* Bij de dagen */
+    --vac: #F2A516; --feest: #C92A2A;
     --r: 14px; --rs: 9px;
     --blur: blur(20px) saturate(180%);
     --sh: 0 2px 16px rgba(0,0,0,0.07),0 1px 3px rgba(0,0,0,0.05);
@@ -39,8 +31,7 @@
     --sh-lg: 0 22px 64px rgba(0,0,0,0.2);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
-  body{background:var(--bg);color:var(--ink);font-family:-apple-system,'Helvetica Neue',sans-serif;font-size:14px;min-height:100vh;}
-  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 10% 0%,rgba(0,122,255,0.06) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 90% 100%,rgba(48,176,80,0.05) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  body{background:#F6F5F2;color:var(--ink);font-family:-apple-system,'Segoe UI','Helvetica Neue',sans-serif;font-size:16px;min-height:100vh;}
 
   /* LOCK */
   #lock-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#f5f5f7;}
@@ -74,127 +65,80 @@
   #app{display:none;}
   .page{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 24px 80px;}
   header{padding:48px 0 28px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-  .hdr-title h1{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1;}
-  .hdr-title h1 .light{font-weight:200;color:var(--ink-2);}
-  .hdr-sub{font-size:13px;color:var(--ink-3);margin-top:6px;}
+  .hdr-title h1{font-size:40px;font-weight:700;letter-spacing:-.8px;line-height:1;}
+  .hdr-title h1 .light{font-weight:400;color:var(--ink-2);}
+  .hdr-sub{font-size:16px;color:var(--ink-2);margin-top:6px;}
   .year-switcher{display:flex;align-items:center;gap:8px;}
-  .yr-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2);font-size:14px;transition:all .12s;box-shadow:var(--sh);}
-  .yr-btn:hover{border-color:var(--border-strong);color:var(--ink);}
-  .yr-label{font-size:13px;font-weight:600;color:var(--ink-2);min-width:36px;text-align:center;}
-  .user-badge{background:rgba(0,113,227,.1);color:var(--accent);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+  .yr-btn{width:48px;height:48px;border-radius:50%;border:2px solid #DDD9D1;background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);font-size:20px;}
+  .yr-label{font-size:17px;font-weight:700;color:var(--ink);min-width:44px;text-align:center;}
+  .user-badge{color:var(--ink);font-size:15px;font-weight:700;}
 
-  /* STATS */
-  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-bottom:20px;}
-  .stat-card{background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);border-radius:var(--r);padding:15px 17px;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s;font-family:inherit;color:inherit;text-align:left;cursor:pointer;outline:none;}
-  .stat-card:hover{transform:translateY(-1px);box-shadow:var(--sh-md);border-color:var(--border-strong);}
-  .stat-card.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink),var(--sh-md);}
-  .stat-val{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1;margin-bottom:4px;}
-  .stat-lbl{font-size:11px;color:var(--ink-2);font-weight:500;}
+  /* HOOFDING / BANNER */
+  .vrij-banner{display:none;flex-wrap:wrap;align-items:center;gap:14px;background:var(--vrij-bg);border:2px dashed var(--vrij-bd);border-radius:14px;padding:14px 18px;margin-bottom:16px;}
+  .vrij-banner p{flex:1 1 280px;font-size:17px;color:var(--vrij-ink);line-height:1.4;}
+  .btn-vrij{min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--vrij);color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;}
 
-  /* LEGEND */
-  .legend-bar{display:flex;gap:24px;flex-wrap:wrap;padding:12px 18px;background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);border-radius:var(--rs);box-shadow:var(--sh);margin-bottom:16px;align-items:center;}
-  .legend-grp{display:flex;flex-direction:column;gap:5px;}
-  .legend-grp-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);}
-  .legend-items{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
-  .legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-2);}
-  .legend-dot{width:8px;height:8px;border-radius:50%;}
-  .legend-swatch{width:18px;height:12px;border-radius:3px;}
+  /* LEGENDA */
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px;}
+  .leg-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;}
+  .leg-title{font-size:14px;font-weight:700;color:var(--ink-2);}
+  .leg-items{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--ink-2);}
+  .leg-chip{padding:3px 10px;border-radius:8px;font-size:14px;font-weight:600;border:2px solid transparent;}
+  .leg-dot{display:inline-flex;align-items:center;gap:6px;}
 
-  /* TOOLBAR */
-  .toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
-  .chip{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:white;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;color:var(--ink-2);transition:all .14s;box-shadow:0 1px 3px rgba(0,0,0,.05);}
-  .chip-dot{width:7px;height:7px;border-radius:50%;}
-  .chip:hover{border-color:var(--border-strong);}
-  .chip.active{background:var(--ink);color:white;border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2);}
+  /* FILTERS */
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+  .chip{min-height:48px;padding:0 18px;border-radius:24px;border:2px solid #DDD9D1;background:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink);}
+  .chip.active{background:var(--chip-c,#1C1B19);border-color:var(--chip-c,#1C1B19);color:#fff;}
   .toolbar-spacer{flex:1;}
-  .hist-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;background:white;color:var(--ink-2);border:1px solid var(--border);border-radius:20px;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .14s;box-shadow:0 1px 3px rgba(0,0,0,.05);}
-  .hist-btn:hover{border-color:var(--border-strong);color:var(--ink);}
+  .hist-btn{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;background:#fff;color:var(--ink);border:2px solid #DDD9D1;border-radius:24px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;}
 
-  /* AVAILABILITY BANNER */
-  .avail-banner{display:none;align-items:center;gap:14px;background:linear-gradient(120deg,rgba(20,184,166,0.13),rgba(13,138,130,0.07));border:1px solid rgba(20,184,166,0.32);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;box-shadow:0 1px 6px rgba(13,138,130,0.08);}
-  .avail-icon{font-size:22px;line-height:1;}
-  .avail-txt{flex:1;font-size:13px;color:var(--ink-2);line-height:1.45;}
-  .avail-txt b{color:var(--avail);font-weight:700;}
-  .avail-wk{display:inline-block;background:var(--avail);color:white;padding:2px 9px;border-radius:6px;font-weight:700;font-size:12px;letter-spacing:.02em;margin:0 2px;}
-  .avail-jump{padding:7px 14px;border:1px solid var(--avail);background:white;color:var(--avail);border-radius:20px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .14s;white-space:nowrap;}
-  .avail-jump:hover{background:var(--avail);color:white;}
+  /* KALENDER */
+  .cal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 16px 10px;}
+  .month-div{padding:22px 0 8px 2px;font-size:18px;font-weight:700;color:var(--ink);}
+  .week-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:10px 0;border-top:1px solid #EFECE6;cursor:pointer;}
+  .fam-F{--c:var(--f);--tint:var(--f-tint);--soft:var(--f-soft);--fink:var(--f-ink);}
+  .fam-P{--c:var(--p);--tint:var(--p-tint);--soft:var(--p-soft);--fink:var(--p-ink);}
+  .fam-W{--c:var(--w);--tint:var(--w-tint);--soft:var(--w-soft);--fink:var(--w-ink);}
+  .wk-col{flex:0 0 120px;display:flex;flex-direction:column;gap:3px;}
+  .wk-num{font-size:16px;font-weight:700;align-self:flex-start;}
+  .wk-num.cur{color:#fff;background:var(--ink);border-radius:6px;padding:2px 7px;}
+  .wk-range{font-size:14px;color:var(--ink-2);}
+  .wk-vac{font-size:13px;font-weight:700;color:#7A4F00;}
+  .days-col{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .vac-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;height:8px;}
+  .vac-strip span{border-radius:3px;}
+  .vac-strip span.on{background:var(--vac);}
+  .bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border-radius:12px;padding:4px;border:2px solid transparent;--dn:var(--ink);--ds:var(--ink-2);}
+  .bar.zeker{background:var(--c);border-color:var(--c);--dn:#fff;--ds:#fff;}
+  .bar.misschien{border-color:var(--c);background:repeating-linear-gradient(135deg,var(--tint) 0 10px,#fff 10px 20px);--dn:var(--fink);}
+  .bar.open{background:var(--tint);border-color:var(--soft);--dn:var(--fink);}
+  .bar.vrij{background:var(--vrij-bg);border:2px dashed var(--vrij-bd);--dn:var(--vrij-ink);}
+  .day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;}
+  .dn{font-size:19px;font-weight:600;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box;color:var(--dn);}
+  .day.wknd .dn{font-weight:700;}
+  .dn.today{border:2px solid var(--ink);}
+  .bar.zeker .dn.today{border-color:#fff;}
+  .dn.feest{background:var(--feest);color:#fff;}
+  .ds{font-size:12px;font-weight:600;line-height:1.1;min-height:13px;color:var(--ds);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ds.feest{color:#A61E1E;}
+  .bar.zeker .ds.feest{color:#fff;}
+  .info-col{flex:1 1 230px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .info-txt{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .who{font-size:17px;font-weight:700;color:var(--fink);}
+  .who.vrij{color:var(--vrij-ink);}
+  .st-txt{font-size:15px;color:#3D3A35;}
+  .opm{font-size:14px;color:var(--ink-2);font-style:italic;}
+  .btn-claim{min-height:48px;padding:0 16px;border-radius:24px;border:2px solid var(--vrij);background:#fff;color:#4A33B0;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .btn-edit{min-height:48px;padding:0 16px;border-radius:24px;border:2px solid #CFCAC0;background:#fff;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  .cal-empty{padding:32px 0;text-align:center;color:var(--ink-2);font-size:16px;}
 
-  /* TABLE */
-  .tbl-wrap{background:var(--surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
-  .tbl-head{display:grid;grid-template-columns:48px 1fr 1fr 1fr 1fr 1fr 1fr 1fr 185px 110px 60px;background:rgba(0,0,0,.025);border-bottom:1px solid var(--border);}
-  .th{padding:9px 6px;font-size:10.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;text-align:center;}
-  .th:first-child{text-align:left;padding-left:14px;}
-  .th-wie{text-align:left;padding-left:12px;}
-
-  .week-row{display:grid;grid-template-columns:48px 1fr 1fr 1fr 1fr 1fr 1fr 1fr 185px 110px 60px;border-bottom:1px solid var(--border);transition:background .1s;animation:fadeUp .25s ease both;cursor:pointer;}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-  .week-row:last-child{border-bottom:none;}
-  .week-row.hidden{display:none;}
-  .week-row.cur-wk{outline:2px solid rgba(0,113,227,.22);outline-offset:-1px;}
-  .row-fons{background:var(--fons-row);}
-  .row-paul{background:var(--paul-row);}
-  .row-wouter{background:var(--wouter-row);}
-  .week-row:hover{filter:brightness(.975);}
-
-  /* Weekend tinting — neutral by default, family color when claimed */
-  .cell-wknd{background:var(--wknd-neutral);}
-  .row-fons   .cell-wknd{background:var(--fons-wknd);}
-  .row-paul   .cell-wknd{background:var(--paul-wknd);}
-  .row-wouter .cell-wknd{background:var(--wouter-wknd);}
-
-  /* Available weeks override family color — they are up-for-grabs */
-  .week-row.s-avail{background:var(--avail-row) !important;border-left:3px solid var(--avail);}
-  .week-row.s-avail .cell-wknd{background:var(--avail-wknd) !important;}
-  .week-row.s-avail .wie-pill{opacity:.55;text-decoration:line-through;}
-  .week-row.s-avail .wie-empty{color:var(--avail);font-weight:600;font-style:normal;}
-
-  .cell{padding:9px 6px;display:flex;flex-direction:column;justify-content:center;min-height:56px;}
-  .wk-num-wrap{padding-left:14px;}
-  .wk-num{font-size:12px;font-weight:600;color:var(--ink-3);}
-  .wk-num.cur{color:var(--accent);font-weight:700;}
-  .bijz-tag{display:none;}
-  .bijz-bar{grid-column:2 / 9;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);padding:0 12px 7px;line-height:1.2;min-height:13px;}
-  .bijz-bar.school{color:#e07b00;}
-
-  .day-cell{align-items:center;text-align:center;position:relative;}
-  .day-n{font-size:13px;font-weight:400;color:var(--ink);line-height:1;}
-  .day-n.wknd{font-weight:500;}
-  .day-n.holiday{color:#8e44ad;font-weight:700;}
-  .mon-l{font-size:9px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
-  .day-mark{width:27px;height:27px;display:flex;align-items:center;justify-content:center;margin:0 auto;border-radius:50%;}
-  .today-ring{background:var(--accent);}
-  .today-ring .day-n{color:white;font-weight:600;font-size:12px;}
-  .holiday-ring{border:1.5px solid rgba(142,68,173,0.45);}
-  .day-label{position:absolute;top:2px;left:3px;right:3px;font-size:7.5px;font-weight:600;color:#8e44ad;letter-spacing:.01em;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
-
-  .wie-cell{padding:7px 12px;}
-  .wie-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;}
-  .wie-dot-sm{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.65;}
-  .wie-fons{background:var(--fons-bg);color:var(--fons);}
-  .wie-paul{background:var(--paul-bg);color:var(--paul);}
-  .wie-wouter{background:var(--wouter-bg);color:var(--wouter);}
-  .wie-empty{color:var(--ink-3);font-size:12px;font-style:italic;padding:4px 0;}
-  .opm{font-size:11px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-
-  .status-cell{padding:7px 8px;}
-  .s-empty{color:var(--ink-3);font-style:italic;font-size:12px;}
-  .spill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
-  .s-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
-  .s-zeker{background:var(--zeker-bg);color:var(--zeker-fg);}
-  .s-misschien{background:var(--misschien-bg);color:var(--misschien-fg);}
-  .s-geen{background:var(--avail-bg);color:var(--avail);font-weight:700;}
-
-  .actions-cell{flex-direction:row;align-items:center;justify-content:flex-end;gap:3px;padding:7px 8px;}
-  .icon-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:6px;cursor:pointer;color:var(--ink-3);transition:all .12s;}
-  .icon-btn:hover{background:rgba(0,0,0,.06);color:var(--ink);}
-
-  .month-div{display:grid;grid-template-columns:48px 1fr;background:rgba(0,0,0,.018);border-bottom:1px solid var(--border);padding:6px 0 6px 14px;}
-  .month-div-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);grid-column:2;}
-
-  /* VACATION BAND */
-  .vac-band{grid-column:1/-1;padding:4px 14px;font-size:10.5px;font-weight:600;letter-spacing:.03em;color:white;display:flex;align-items:center;gap:7px;}
-  .vac-school{background:rgba(224,123,0,.82);}
-  .vac-zomer{background:rgba(0,153,100,.75);}
+  /* TELLERS */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:20px;}
+  .stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;color:inherit;text-align:left;cursor:pointer;}
+  .stat-card.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);}
+  .stat-val{font-size:32px;font-weight:700;line-height:1;margin-bottom:4px;}
+  .stat-lbl{font-size:15px;color:#3D3A35;}
 
   /* MODAL */
   .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .18s;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
@@ -227,35 +171,20 @@
   .hist-arrow{color:var(--ink-3);margin:0 4px;}
   .hist-empty{text-align:center;color:var(--ink-3);font-size:13px;padding:32px 0;}
 
-  /* MOBILE */
-  .mob-wie{display:none;}
+  /* MOBIEL */
   @media(max-width:800px){
-    .tbl-head,.week-row{grid-template-columns:48px 1fr 1fr 1fr 1fr 1fr 1fr 1fr;}
-    .th-wie,.th-status,.th-act,.wie-cell,.status-cell,.actions-cell{display:none;}
-    .mon-l{display:none;}
     header{padding:28px 0 18px;}
-    .hdr-title h1{font-size:28px;}
-    .week-row.row-fons{border-left:3px solid var(--fons);}
-    .week-row.row-paul{border-left:3px solid var(--paul);}
-    .week-row.row-wouter{border-left:3px solid var(--wouter);}
-    .week-row.s-avail{border-left:3px solid var(--avail);}
+    .hdr-title h1{font-size:32px;}
+    .cal{padding:4px 10px 10px;}
+    .wk-col{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px;}
+    .days-col{flex:1 1 100%;}
+    .bar{gap:2px;padding:3px;}
+    .dn{font-size:17px;width:32px;height:32px;}
+    .ds{font-size:11px;}
     .modal-overlay{align-items:flex-end;padding:0;}
     .modal{max-width:100%;border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .28s cubic-bezier(.32,.72,0,1);}
     .modal-overlay.open .modal{transform:translateY(0);}
-    .modal::before{content:'';display:block;width:36px;height:4px;background:rgba(0,0,0,.15);border-radius:2px;margin:12px auto 0;}
-    .toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
-    .toolbar::-webkit-scrollbar{display:none;}
-    .chip,.hist-btn{flex-shrink:0;}
     .toolbar-spacer{display:none;}
-    .stats{grid-template-columns:repeat(3,1fr);}
-    .stat-val{font-size:22px;}
-    .mob-wie{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap;}
-    .mob-name{font-size:10px;font-weight:700;white-space:nowrap;}
-    .mob-status{display:inline-block;padding:1px 5px;border-radius:4px;font-size:9px;font-weight:800;line-height:1.35;letter-spacing:.02em;white-space:nowrap;}
-    .mob-status.s-zeker{background:rgba(48,176,80,.18);color:#1d7a35;}
-    .mob-status.s-misschien{background:rgba(255,149,0,.2);color:#a05000;}
-    .mob-status.s-geen{background:var(--avail-bg);color:var(--avail);}
-    .bijz-bar{font-size:9.5px;padding:3px 12px 6px;}
   }
 </style>
 </head>
@@ -305,65 +234,50 @@
       </div>
     </header>
 
-    <div class="legend-bar">
-      <div class="legend-grp">
-        <div class="legend-grp-lbl">Families</div>
-        <div class="legend-items">
-          <div class="legend-item"><div class="legend-dot" style="background:var(--fons)"></div>Fons &amp; Simone</div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--paul)"></div>Paul &amp; Merlijn</div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--wouter)"></div>Wouter &amp; Rinske</div>
+    <div class="vrij-banner" id="availBanner"></div>
+
+    <section class="legend" aria-label="Legenda">
+      <div class="leg-card">
+        <div class="leg-title">Kleur = wie is aan de beurt</div>
+        <div class="leg-items">
+          <span class="leg-chip" style="background:var(--f);color:#fff">Fons &amp; Simone</span>
+          <span class="leg-chip" style="background:var(--p);color:#fff">Paul &amp; Merlijn</span>
+          <span class="leg-chip" style="background:var(--w);color:#fff">Wouter &amp; Rinske</span>
         </div>
       </div>
-      <div class="legend-grp">
-        <div class="legend-grp-lbl">Status</div>
-        <div class="legend-items">
-          <span class="spill s-zeker"><span class="s-dot"></span>Zeker</span>
-          <span class="spill s-misschien"><span class="s-dot"></span>Misschien</span>
-          <span class="spill s-geen"><span class="s-dot"></span>Beschikbaar</span>
+      <div class="leg-card">
+        <div class="leg-title">Vulling = hoe zeker</div>
+        <div class="leg-items">
+          <span class="leg-chip" style="background:var(--p);color:#fff">Zeker</span>
+          <span class="leg-chip" style="border-color:var(--p);color:var(--p-ink);background:repeating-linear-gradient(135deg,var(--p-tint) 0 6px,#fff 6px 12px)">Misschien</span>
+          <span class="leg-chip" style="border-color:var(--p-soft);color:var(--p-ink);background:var(--p-tint)">Nog niet gezegd</span>
+          <span class="leg-chip" style="border:2px dashed var(--vrij-bd);color:var(--vrij-ink);background:var(--vrij-bg)">Vrij</span>
         </div>
       </div>
-      <div class="legend-grp">
-        <div class="legend-grp-lbl">Per dag</div>
-        <div class="legend-items">
-          <div class="legend-item"><div style="width:16px;height:16px;border-radius:50%;background:var(--accent);"></div>Vandaag</div>
-          <div class="legend-item"><div style="width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(142,68,173,0.55);box-sizing:border-box;"></div><span style="color:#8e44ad;font-weight:600">Feestdag</span></div>
-          <div class="legend-item"><div class="legend-swatch" style="background:rgba(0,0,0,.055)"></div>Weekend (za/zo)</div>
+      <div class="leg-card">
+        <div class="leg-title">Bij de dagen</div>
+        <div class="leg-items">
+          <span class="leg-dot"><span style="width:28px;height:7px;border-radius:3px;background:var(--vac)"></span>Schoolvakantie</span>
+          <span class="leg-dot"><span style="width:10px;height:10px;border-radius:50%;background:var(--feest)"></span>Feestdag</span>
+          <span class="leg-dot"><span style="width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);box-sizing:border-box"></span>Vandaag</span>
         </div>
       </div>
-      <div class="legend-grp">
-        <div class="legend-grp-lbl">Per week</div>
-        <div class="legend-items">
-          <div class="legend-item"><span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#e07b00;">Schoolvakantie</span><span style="font-size:11px;color:var(--ink-3)">(regel onder de week)</span></div>
-        </div>
-      </div>
-    </div>
+    </section>
 
     <div class="toolbar">
       <button class="chip active" data-filter="all" onclick="setFilter('all')">Alle weken</button>
-      <button class="chip" data-filter="beschikbaar" onclick="setFilter('beschikbaar')"><span class="chip-dot" style="background:var(--avail)"></span>Beschikbaar</button>
-      <button class="chip" data-filter="Fons en Simone" onclick="setFilter('Fons en Simone')"><span class="chip-dot" style="background:var(--fons)"></span>Fons &amp; Simone</button>
-      <button class="chip" data-filter="Paul en Merlijn" onclick="setFilter('Paul en Merlijn')"><span class="chip-dot" style="background:var(--paul)"></span>Paul &amp; Merlijn</button>
-      <button class="chip" data-filter="Wouter en Rinske" onclick="setFilter('Wouter en Rinske')"><span class="chip-dot" style="background:var(--wouter)"></span>Wouter &amp; Rinske</button>
+      <button class="chip" data-filter="beschikbaar" style="--chip-c:var(--vrij)" onclick="setFilter('beschikbaar')">Vrij</button>
+      <button class="chip" data-filter="Fons en Simone" style="--chip-c:var(--f)" onclick="setFilter('Fons en Simone')">Fons &amp; Simone</button>
+      <button class="chip" data-filter="Paul en Merlijn" style="--chip-c:var(--p)" onclick="setFilter('Paul en Merlijn')">Paul &amp; Merlijn</button>
+      <button class="chip" data-filter="Wouter en Rinske" style="--chip-c:var(--w)" onclick="setFilter('Wouter en Rinske')">Wouter &amp; Rinske</button>
       <div class="toolbar-spacer"></div>
       <button class="hist-btn" onclick="openHistory()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         Geschiedenis
       </button>
     </div>
 
-    <div class="avail-banner" id="availBanner"></div>
-
-    <div class="tbl-wrap">
-      <div class="tbl-head">
-        <div class="th">Wk</div>
-        <div class="th">Ma</div><div class="th">Di</div><div class="th">Wo</div><div class="th">Do</div><div class="th">Vr</div>
-        <div class="th" style="color:#888">Za</div><div class="th" style="color:#888">Zo</div>
-        <div class="th th-wie">Wie</div>
-        <div class="th th-status">Status</div>
-        <div class="th th-act"></div>
-      </div>
-      <div id="calBody"></div>
-    </div>
+    <div class="cal" id="calBody"></div>
 
     <div class="stats" id="statsBar" style="margin-top:20px;margin-bottom:0;"></div>
   </div>
@@ -444,6 +358,9 @@ const FEESTDAGEN = {
     '2027-05-17': '2e Pinksterdag',
     '2027-12-25': '1e Kerstdag',
     '2027-12-26': '2e Kerstdag',
+  },
+  2028: {
+    '2028-01-01': 'Nieuwjaarsdag',
   }
 };
 
@@ -461,11 +378,14 @@ const SCHOOLVAKANTIES = {
   ],
   2027: [
     { naam: 'Kerstvakantie',    van: '2027-01-01', tot: '2027-01-03' },
-    { naam: 'Voorjaarsvakantie',van: '2027-02-14', tot: '2027-02-21' },
-    { naam: 'Meivakantie',      van: '2027-05-01', tot: '2027-05-09' },
-    { naam: 'Zomervakantie',    van: '2027-07-17', tot: '2027-08-29' },  // indicatief
-    { naam: 'Herfstvakantie',   van: '2027-10-16', tot: '2027-10-24' },  // indicatief
-    { naam: 'Kerstvakantie',    van: '2027-12-25', tot: '2027-12-31' },
+    { naam: 'Voorjaarsvakantie',van: '2027-02-20', tot: '2027-02-28' },  // regio midden (advies)
+    { naam: 'Meivakantie',      van: '2027-04-24', tot: '2027-05-02' },  // (+ adviesweek 1-9 mei)
+    { naam: 'Zomervakantie',    van: '2027-07-17', tot: '2027-08-29' },  // regio midden
+    { naam: 'Herfstvakantie',   van: '2027-10-16', tot: '2027-10-24' },  // regio midden (advies)
+    { naam: 'Kerstvakantie',    van: '2027-12-25', tot: '2027-12-31' },  // loopt door t/m 9 jan 2028
+  ],
+  2028: [
+    { naam: 'Kerstvakantie',    van: '2028-01-01', tot: '2028-01-09' },
   ]
 };
 
@@ -477,26 +397,28 @@ var currentUser = '';
 var weekData    = [];
 var curFilter   = 'all';
 var editRef     = null;
-var YEAR        = 2026;
+var YEAR        = new Date().getFullYear();
 var TODAY       = new Date(); TODAY.setHours(0,0,0,0);
 
 function dstr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function isToday(d){ var dd=new Date(d); dd.setHours(0,0,0,0); return dd.getTime()===TODAY.getTime(); }
 function parseDate(s){ var p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
 
-function vacatieOpDag(d, year) {
+// Opzoeken op het jaar van de dag zelf: week 53 / week 1 lopen over de jaargrens heen.
+function vacatieOpDag(d) {
   var ds = dstr(d);
-  var list = SCHOOLVAKANTIES[year] || [];
+  var list = SCHOOLVAKANTIES[d.getFullYear()] || [];
   for(var i=0;i<list.length;i++){
     var v=list[i];
     if(ds>=v.van && ds<=v.tot) return v.naam;
   }
   return null;
 }
+function feestdag(d){ return (FEESTDAGEN[d.getFullYear()]||{})[dstr(d)] || ''; }
 
-function weekHeeftVakantie(days, year){
+function weekHeeftVakantie(days){
   for(var i=0;i<days.length;i++){
-    var v=vacatieOpDag(days[i],year);
+    var v=vacatieOpDag(days[i]);
     if(v) return v;
   }
   return null;
@@ -509,13 +431,12 @@ function isoWeekStart(year){
 
 function buildWeeks(year){
   var start=isoWeekStart(year); var weeks=[];
-  var feest=FEESTDAGEN[year]||{};
   for(var w=1;w<=54;w++){
     var mon=new Date(start); mon.setDate(start.getDate()+(w-1)*7);
-    if(mon.getFullYear()>year) break;
+    if(w>52 && mon.getTime()>=isoWeekStart(year+1).getTime()) break;
     var days=[]; for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);days.push(d);}
-    var schoolvak=weekHeeftVakantie(days,year);
-    var hasFeest=days.some(function(d){return !!feest[dstr(d)];});
+    var schoolvak=weekHeeftVakantie(days);
+    var hasFeest=days.some(function(d){return !!feestdag(d);});
     weeks.push({week:w,days:days,wie:'',status:'',bijz:'',opmerking:'',schoolvak:schoolvak,hasFeest:hasFeest});
   }
   return weeks;
@@ -569,13 +490,12 @@ document.getElementById('lock-pw').addEventListener('keydown',function(e){if(e.k
 })();
 
 // ── PREDICATES ────────────────────────────────────────────────────────────────
-function bijzIsFeestdag(w, year){
+function bijzIsFeestdag(w){
   // Filter handmatige bijz die feitelijk al als feestdag-per-dag getoond wordt
   if(!w.bijz) return false;
-  var feest = FEESTDAGEN[year] || {};
   var b = w.bijz.toLowerCase().trim();
   for(var di=0; di<7; di++){
-    var f = feest[dstr(w.days[di])];
+    var f = feestdag(w.days[di]);
     if(!f) continue;
     var fl = f.toLowerCase();
     if(fl===b || fl.indexOf(b)>=0 || b.indexOf(fl)>=0) return true;
@@ -617,108 +537,94 @@ function changeYear(delta){
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
-function wieRC(w){if(!w)return'';if(w.indexOf('Fons')>=0)return'row-fons';if(w.indexOf('Paul')>=0)return'row-paul';return'row-wouter';}
-function wiePC(w){if(!w)return'wie-empty';if(w.indexOf('Fons')>=0)return'wie-fons';if(w.indexOf('Paul')>=0)return'wie-paul';return'wie-wouter';}
-function wieMC(w){if(!w)return'#aeaeb2';if(w.indexOf('Fons')>=0)return'#ff6b35';if(w.indexOf('Paul')>=0)return'#007aff';return'#30b050';}
+function famKey(w){ if(!w) return ''; if(w.indexOf('Fons')>=0) return 'F'; if(w.indexOf('Paul')>=0) return 'P'; return 'W'; }
+function famNaam(w){ return w ? w.replace(' en ',' & ') : ''; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
 function renderCalendar(){
   var body=document.getElementById('calBody');
-  var frag=document.createDocumentFragment();
+  var html='';
   var lastM=-1;
-  var feest=FEESTDAGEN[YEAR]||{};
 
   weekData.forEach(function(w,i){
-    var pst=isPast(w);
     var av=isAvail(w);
-    var passes=curFilter==='all'?true:curFilter==='beschikbaar'?av:w.wie===curFilter;
-    if(pst || !passes) return; // skip past + niet-matchende weken volledig
+    var passes=curFilter==='all'?true:curFilter==='beschikbaar'?av:(w.wie===curFilter && w.status!=='GEEN GEBRUIK');
+    if(isPast(w) || !passes) return;
 
-    // Month divider based on saturday (alleen voor zichtbare maanden)
-    var mm=w.days[5].getMonth();
-    if(mm!==lastM){
-      lastM=mm;
-      var div=document.createElement('div');
-      div.className='month-div';
-      div.innerHTML='<div></div><div class="month-div-name">'+MNL[mm].toUpperCase()+'</div>';
-      frag.appendChild(div);
+    // Maandkop: de maand waarin de donderdag valt (ISO-logica)
+    var thu=w.days[3];
+    if(thu.getMonth()!==lastM){
+      lastM=thu.getMonth();
+      html+='<div class="month-div">'+MNL[lastM].charAt(0).toUpperCase()+MNL[lastM].slice(1)+' '+thu.getFullYear()+'</div>';
     }
 
-    var row=document.createElement('div');
+    var vrij=av || w.status==='GEEN GEBRUIK' || !w.wie;
+    var barCls=vrij?'vrij':w.status==='ZEKER'?'zeker':w.status==='MISSCHIEN'?'misschien':'open';
     var isCur=w.days.some(isToday);
-    var cls='week-row '+wieRC(w.wie)+(av?' s-avail':'')+(isCur?' cur-wk':'');
-    row.className=cls; row.dataset.idx=i; row.style.animationDelay=(i*3)+'ms';
-    row.onclick=function(e){if(e.target.closest&&e.target.closest('button'))return;openEdit(parseInt(this.dataset.idx));};
 
-    // Day cells
-    var dc='';
+    // Vakantiestreep + dagen
+    var strip='', days='';
     w.days.forEach(function(d,di){
-      var itd=isToday(d); var isW=di>=5;
-      var fNaam=feest[dstr(d)];
-      var isH=!!fNaam;
-      var cc=isW?'cell cell-wknd day-cell':'cell day-cell';
-      var numCls=isH?'day-n holiday':isW?'day-n wknd':'day-n';
-      var label=isH?'<div class="day-label">'+fNaam+'</div>':'';
-      var ring=itd?'<div class="day-mark today-ring"><div class="day-n" style="color:white">'+d.getDate()+'</div></div>'
-              :isH?'<div class="day-mark holiday-ring"><div class="'+numCls+'">'+d.getDate()+'</div></div>'
-                  :'<div class="day-mark"><div class="'+numCls+'">'+d.getDate()+'</div></div>';
-      dc+='<div class="'+cc+'">'+label+ring+'<div class="mon-l">'+MS[d.getMonth()]+'</div></div>';
+      var fNaam=feestdag(d);
+      var vac=vacatieOpDag(d);
+      strip+='<span'+(vac?' class="on"':'')+'></span>';
+      var sub=fNaam || (di===0||d.getDate()===1 ? MS[d.getMonth()] : di===5?'za':di===6?'zo':'');
+      days+='<div class="day'+(di>=5?' wknd':'')+'">'+
+        '<span class="dn'+(fNaam?' feest':'')+(isToday(d)?' today':'')+'">'+d.getDate()+'</span>'+
+        '<span class="ds'+(fNaam?' feest':'')+'"'+(fNaam?' title="'+esc(fNaam)+'"':'')+'>'+esc(sub)+'</span></div>';
     });
 
-    // Wie pill
-    var wpc=wiePC(w.wie);
-    var wp=w.wie?'<span class="wie-pill '+wpc+'"><span class="wie-dot-sm"></span>'+w.wie+'</span>':'<span class="wie-empty">Vrij</span>';
-    var opm=w.opmerking?'<div class="opm">'+w.opmerking+'</div>':'';
+    // Bijzonderheid: handmatig veld, anders schoolvakantie
+    var manualBijz=(w.bijz && !bijzIsFeestdag(w)) ? w.bijz : '';
+    var label=manualBijz || w.schoolvak || '';
 
-    // Bijzonderheid tag: handmatig veld of schoolvakantie (geen feestdagen)
-    var manualBijz=(w.bijz && !bijzIsFeestdag(w,YEAR)) ? w.bijz : '';
-    var bijzLabel=manualBijz||w.schoolvak||'';
-    var isSchool=!manualBijz&&!!w.schoolvak;
-    var bh=bijzLabel?'<div class="bijz-tag'+(isSchool?' school':'')+'">'+bijzLabel+'</div>':'';
-    var bb='<div class="bijz-bar'+(isSchool?' school':'')+'">'+(bijzLabel||' ')+'</div>';
+    // Wie / status in woorden
+    var who, st;
+    if(vrij){
+      who='<span class="who vrij">Vrij</span>';
+      st=w.wie ? 'Vrijgegeven door '+esc(famNaam(w.wie)) : 'Nog niemand ingedeeld';
+    } else {
+      who='<span class="who">'+esc(famNaam(w.wie))+'</span>';
+      st=w.status==='ZEKER'?'Zeker':w.status==='MISSCHIEN'?'Misschien':'Nog niet gezegd';
+    }
+    var opm=w.opmerking?'<span class="opm">'+esc(w.opmerking)+'</span>':'';
+    var btn=vrij
+      ? '<button class="btn-claim" onclick="claimWeek('+i+')">Wij willen deze week</button>'
+      : '<button class="btn-edit" onclick="openEdit('+i+')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></svg>Wijzig</button>';
 
-    // Status
-    var sc2='',sl=w.status;
-    if(w.status==='ZEKER')sc2='s-zeker';
-    else if(w.status==='MISSCHIEN')sc2='s-misschien';
-    else if(w.status==='GEEN GEBRUIK'){sc2='s-geen';sl='Beschikbaar';}
-    var sp=w.status?'<span class="spill '+sc2+'"><span class="s-dot"></span>'+sl.charAt(0)+sl.slice(1).toLowerCase()+'</span>':'<span class="s-empty">—</span>';
-
-    // Mobile wie indicator
-    var mc=wieMC(w.wie);
-    var mn='Vrij';
-    if(w.wie){var pp=w.wie.split(' en '); mn=pp.length===2?pp[0].charAt(0)+'&'+pp[1].charAt(0):w.wie;}
-    var msCls=w.status==='ZEKER'?'s-zeker':w.status==='MISSCHIEN'?'s-misschien':w.status==='GEEN GEBRUIK'?'s-geen':'';
-    var msLbl=w.status==='ZEKER'?'Zeker':w.status==='MISSCHIEN'?'Misschien':w.status==='GEEN GEBRUIK'?'Vrij':'';
-    var mw='<div class="mob-wie"><div class="mob-name" style="color:'+mc+'">'+mn+'</div>'+(w.status?'<span class="mob-status '+msCls+'">'+msLbl+'</span>':'')+'</div>';
-
-    row.innerHTML=
-      '<div class="cell wk-num-wrap"><div class="wk-num'+(isCur?' cur':'')+'">'+w.week+'</div>'+bh+mw+'</div>'+
-      dc+
-      '<div class="cell wie-cell">'+wp+opm+'</div>'+
-      '<div class="cell status-cell">'+sp+'</div>'+
-      '<div class="cell actions-cell"><button class="icon-btn" onclick="openEdit('+i+')"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M9.5 1.5l2 2-7 7-2.5.5.5-2.5 7-7z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+
-      bb;
-
-    frag.appendChild(row);
+    var fmt=function(d){return d.getDate()+' '+MS[d.getMonth()];};
+    html+='<div class="week-row fam-'+(famKey(w.wie)||'W')+'" data-idx="'+i+'">'+
+      '<div class="wk-col"><span class="wk-num'+(isCur?' cur':'')+'">wk '+w.week+'</span>'+
+        '<span class="wk-range">'+fmt(w.days[0])+' – '+fmt(w.days[6])+'</span>'+
+        (label?'<span class="wk-vac">'+esc(label)+'</span>':'')+'</div>'+
+      '<div class="days-col"><div class="vac-strip" aria-hidden="true">'+strip+'</div>'+
+        '<div class="bar '+barCls+'">'+days+'</div></div>'+
+      '<div class="info-col"><div class="info-txt">'+who+'<span class="st-txt">'+st+'</span>'+opm+'</div>'+btn+'</div>'+
+    '</div>';
   });
 
-  body.innerHTML=''; body.appendChild(frag); renderStats();
+  body.innerHTML=html||'<div class="cal-empty">Geen weken om te tonen.</div>';
+  body.querySelectorAll('.week-row').forEach(function(row){
+    row.addEventListener('click',function(e){ if(e.target.closest('button')) return; openEdit(parseInt(row.dataset.idx)); });
+  });
+  renderStats();
+}
+
+function claimWeek(idx){
+  openEdit(idx);
+  document.getElementById('eWie').value=currentUser;
+  document.getElementById('eStatus').value='ZEKER';
 }
 
 function renderStats(){
-  var z=weekData.filter(function(w){return w.status==='ZEKER';}).length;
-  var m=weekData.filter(function(w){return w.status==='MISSCHIEN';}).length;
+  var tel=function(n){return weekData.filter(function(w){return w.wie===n && w.status!=='GEEN GEBRUIK';}).length;};
   var v=weekData.filter(isAvail).length;
-  var f=weekData.filter(function(w){return w.wie==='Fons en Simone'&&w.status!=='GEEN GEBRUIK';}).length;
-  var p=weekData.filter(function(w){return w.wie==='Paul en Merlijn'&&w.status!=='GEEN GEBRUIK';}).length;
-  var wo=weekData.filter(function(w){return w.wie==='Wouter en Rinske'&&w.status!=='GEEN GEBRUIK';}).length;
+  var kaart=function(f,kleur,val,lbl){return '<button class="stat-card" data-filter="'+f+'" onclick="setFilter(\''+f+'\')"><div class="stat-val" style="color:'+kleur+'">'+val+'</div><div class="stat-lbl">'+lbl+'</div></button>';};
   document.getElementById('statsBar').innerHTML=
-    '<button class="stat-card" data-filter="all"          onclick="setFilter(\'all\')"><div class="stat-val" style="color:var(--zeker-fg)">'+z+'</div><div class="stat-lbl">Weken zeker</div></button>'+
-    '<button class="stat-card" data-filter="all"          onclick="setFilter(\'all\')"><div class="stat-val" style="color:var(--misschien-fg)">'+m+'</div><div class="stat-lbl">Misschien</div></button>'+
-    '<button class="stat-card" data-filter="beschikbaar"  onclick="setFilter(\'beschikbaar\')"><div class="stat-val" style="color:var(--avail)">'+v+'</div><div class="stat-lbl">Beschikbaar</div></button>'+
-    '<button class="stat-card" data-filter="Fons en Simone"   onclick="setFilter(\'Fons en Simone\')"><div class="stat-val" style="color:var(--fons)">'+f+'</div><div class="stat-lbl">Fons &amp; Simone</div></button>'+
-    '<button class="stat-card" data-filter="Paul en Merlijn"  onclick="setFilter(\'Paul en Merlijn\')"><div class="stat-val" style="color:var(--paul)">'+p+'</div><div class="stat-lbl">Paul &amp; Merlijn</div></button>'+
-    '<button class="stat-card" data-filter="Wouter en Rinske" onclick="setFilter(\'Wouter en Rinske\')"><div class="stat-val" style="color:var(--wouter)">'+wo+'</div><div class="stat-lbl">Wouter &amp; Rinske</div></button>';
+    kaart('beschikbaar','var(--vrij)',v,'Vrije weken')+
+    kaart('Fons en Simone','var(--f-ink)',tel('Fons en Simone'),'Fons &amp; Simone')+
+    kaart('Paul en Merlijn','var(--p)',tel('Paul en Merlijn'),'Paul &amp; Merlijn')+
+    kaart('Wouter en Rinske','var(--w)',tel('Wouter en Rinske'),'Wouter &amp; Rinske');
   syncFilterActive();
   renderAvailBanner();
 }
@@ -726,23 +632,14 @@ function renderStats(){
 function renderAvailBanner(){
   var el=document.getElementById('availBanner'); if(!el) return;
   var next=null;
-  for(var i=0;i<weekData.length;i++){
-    var w=weekData[i];
-    if(!isAvail(w)) continue;
-    if(w.days[6]<TODAY) continue;  // ook in historische jaren: geen verleden in banner
-    next=w; break;
-  }
+  for(var i=0;i<weekData.length;i++){ if(isAvail(weekData[i])){ next=weekData[i]; break; } }
   if(!next){el.style.display='none';el.innerHTML='';return;}
   var fmt=function(d){return d.getDate()+' '+MS[d.getMonth()];};
-  var herkomst = next.status==='GEEN GEBRUIK' ? ' · vrijgegeven door '+next.wie
-               : !next.wie                     ? ' · nog niet toegewezen'
-               :                                 '';
+  var herkomst = next.wie ? ' · vrijgegeven door '+esc(famNaam(next.wie)) : ' · nog niemand ingedeeld';
   el.style.display='flex';
-  el.innerHTML='<div class="avail-icon">🏡</div>'+
-    '<div class="avail-txt"><b>Eerstvolgende beschikbare week:</b> '+
-    '<span class="avail-wk">wk '+next.week+'</span> · '+
-    fmt(next.days[0])+' – '+fmt(next.days[6])+herkomst+'</div>'+
-    '<button class="avail-jump" onclick="setFilter(\'beschikbaar\')">Toon alle</button>';
+  el.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--vrij)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>'+
+    '<p><strong>Eerstvolgende vrije week: week '+next.week+'</strong> · '+fmt(next.days[0])+' – '+fmt(next.days[6])+herkomst+'</p>'+
+    '<button class="btn-vrij" onclick="setFilter(\'beschikbaar\')">Toon alle vrije weken</button>';
 }
 
 function syncFilterActive(){
