@@ -23,7 +23,7 @@
     /* Vrij = eigen kleur, nooit een stel */
     --vrij: #5B3FD1; --vrij-bd: #6D4AE0; --vrij-bg: #F1EDFF; --vrij-ink: #3B2E7A;
     /* Bij de dagen */
-    --vac: #F2A516; --feest: #C92A2A;
+    --vac: #F2A516; --vac-z: #0C8599; --feest: #C92A2A;   /* vakantie midden / zuid */
     --r: 14px; --rs: 9px;
     --blur: blur(20px) saturate(180%);
     --sh: 0 2px 16px rgba(0,0,0,0.07),0 1px 3px rgba(0,0,0,0.05);
@@ -104,11 +104,15 @@
   .wk-num{font-size:16px;font-weight:700;align-self:flex-start;}
   .wk-num.cur{color:#fff;background:var(--ink);border-radius:6px;padding:2px 7px;}
   .wk-range{font-size:14px;color:var(--ink-2);}
-  .wk-vac{font-size:13px;font-weight:700;color:#7A4F00;}
+  .wk-vac{font-size:13px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:4px;}
+  .vd{display:inline-block;width:10px;height:10px;border-radius:2px;flex:0 0 auto;}
+  .vd.m{background:var(--vac);} .vd.z{background:var(--vac-z);}
   .days-col{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:4px;}
-  .vac-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;height:8px;}
+  .vac-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;height:6px;}
   .vac-strip span{border-radius:3px;}
-  .vac-strip span.on{background:var(--vac);}
+  .vac-strip.m span.on{background:var(--vac);}
+  .vac-strip.z span.on{background:var(--vac-z);}
+  .days-col .vac-strip.z{margin-top:-1px;}
   .bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border-radius:12px;padding:4px;border:2px solid transparent;--dn:var(--ink);--ds:var(--ink-2);}
   .bar.zeker{background:var(--c);border-color:var(--c);--dn:#fff;--ds:#fff;}
   .bar.misschien{border-color:var(--c);background:repeating-linear-gradient(135deg,var(--tint) 0 10px,#fff 10px 20px);--dn:var(--fink);}
@@ -257,7 +261,8 @@
       <div class="leg-card">
         <div class="leg-title">Bij de dagen</div>
         <div class="leg-items">
-          <span class="leg-dot"><span style="width:28px;height:7px;border-radius:3px;background:var(--vac)"></span>Schoolvakantie</span>
+          <span class="leg-dot"><span style="width:28px;height:7px;border-radius:3px;background:var(--vac)"></span>Schoolvakantie midden</span>
+          <span class="leg-dot"><span style="width:28px;height:7px;border-radius:3px;background:var(--vac-z)"></span>Schoolvakantie zuid</span>
           <span class="leg-dot"><span style="width:10px;height:10px;border-radius:50%;background:var(--feest)"></span>Feestdag</span>
           <span class="leg-dot"><span style="width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);box-sizing:border-box"></span>Vandaag</span>
         </div>
@@ -364,29 +369,60 @@ const FEESTDAGEN = {
   }
 };
 
-// ── SCHOOLVAKANTIES per jaar ──────────────────────────────────────────────────
-// Bron: rijksoverheid.nl / schoolvakanties-nederland.nl
-// Regio midden (Zuid-Holland, Utrecht, deel Gelderland) — pas aan naar eigen regio
+// ── SCHOOLVAKANTIES per regio en jaar ─────────────────────────────────────────
+// Bron: rijksoverheid.nl. Voorjaars- en herfstvakantie zijn adviesdata.
+// Midden: Wouter & Rinske. Zuid: Noord-Brabant en Limburg.
+// Elk najaar het volgende jaar toevoegen (beide regio's).
+const REGIO_NAAM = { midden: 'midden', zuid: 'zuid' };
 const SCHOOLVAKANTIES = {
-  2026: [
-    { naam: 'Kerstvakantie',    van: '2026-01-01', tot: '2026-01-04' },  // restant vorige kerstvakantie t/m 4 jan
-    { naam: 'Voorjaarsvakantie',van: '2026-02-15', tot: '2026-02-22' },  // regio midden
-    { naam: 'Meivakantie',      van: '2026-04-25', tot: '2026-05-03' },  // verplicht (+ adviesweek 18-26 apr)
-    { naam: 'Zomervakantie',    van: '2026-07-18', tot: '2026-08-30' },  // regio midden
-    { naam: 'Herfstvakantie',   van: '2026-10-17', tot: '2026-10-25' },  // regio midden (advies)
-    { naam: 'Kerstvakantie',    van: '2026-12-19', tot: '2026-12-31' },
-  ],
-  2027: [
-    { naam: 'Kerstvakantie',    van: '2027-01-01', tot: '2027-01-03' },
-    { naam: 'Voorjaarsvakantie',van: '2027-02-20', tot: '2027-02-28' },  // regio midden (advies)
-    { naam: 'Meivakantie',      van: '2027-04-24', tot: '2027-05-09' },  // 24 apr-2 mei verplicht + adviesweek 1-9 mei (meeste scholen 2 weken)
-    { naam: 'Zomervakantie',    van: '2027-07-17', tot: '2027-08-29' },  // regio midden
-    { naam: 'Herfstvakantie',   van: '2027-10-16', tot: '2027-10-24' },  // regio midden (advies)
-    { naam: 'Kerstvakantie',    van: '2027-12-25', tot: '2027-12-31' },  // loopt door t/m 9 jan 2028
-  ],
-  2028: [
-    { naam: 'Kerstvakantie',    van: '2028-01-01', tot: '2028-01-09' },
-  ]
+  midden: {
+    2026: [
+      { naam: 'Kerstvakantie',    van: '2026-01-01', tot: '2026-01-04' },
+      { naam: 'Voorjaarsvakantie',van: '2026-02-14', tot: '2026-02-22' },
+      { naam: 'Meivakantie',      van: '2026-04-25', tot: '2026-05-03' },
+      { naam: 'Zomervakantie',    van: '2026-07-18', tot: '2026-08-30' },
+      { naam: 'Herfstvakantie',   van: '2026-10-17', tot: '2026-10-25' },
+      { naam: 'Kerstvakantie',    van: '2026-12-19', tot: '2026-12-31' },
+    ],
+    2027: [
+      { naam: 'Kerstvakantie',    van: '2027-01-01', tot: '2027-01-03' },
+      { naam: 'Voorjaarsvakantie',van: '2027-02-20', tot: '2027-02-28' },
+      { naam: 'Meivakantie',      van: '2027-04-24', tot: '2027-05-09' },  // 24 apr-2 mei verplicht + adviesweek 1-9 mei
+      { naam: 'Zomervakantie',    van: '2027-07-17', tot: '2027-08-29' },
+      { naam: 'Herfstvakantie',   van: '2027-10-16', tot: '2027-10-24' },
+      { naam: 'Kerstvakantie',    van: '2027-12-25', tot: '2027-12-31' },
+    ],
+    2028: [
+      { naam: 'Kerstvakantie',    van: '2028-01-01', tot: '2028-01-09' },
+      { naam: 'Voorjaarsvakantie',van: '2028-02-26', tot: '2028-03-05' },
+      { naam: 'Meivakantie',      van: '2028-04-29', tot: '2028-05-07' },
+      { naam: 'Zomervakantie',    van: '2028-07-08', tot: '2028-08-20' },
+    ]
+  },
+  zuid: {
+    2026: [
+      { naam: 'Kerstvakantie',    van: '2026-01-01', tot: '2026-01-04' },
+      { naam: 'Voorjaarsvakantie',van: '2026-02-14', tot: '2026-02-22' },
+      { naam: 'Meivakantie',      van: '2026-04-25', tot: '2026-05-03' },
+      { naam: 'Zomervakantie',    van: '2026-07-11', tot: '2026-08-23' },
+      { naam: 'Herfstvakantie',   van: '2026-10-17', tot: '2026-10-25' },
+      { naam: 'Kerstvakantie',    van: '2026-12-19', tot: '2026-12-31' },
+    ],
+    2027: [
+      { naam: 'Kerstvakantie',    van: '2027-01-01', tot: '2027-01-03' },
+      { naam: 'Voorjaarsvakantie',van: '2027-02-13', tot: '2027-02-21' },
+      { naam: 'Meivakantie',      van: '2027-04-24', tot: '2027-05-09' },  // 24 apr-2 mei verplicht + adviesweek 1-9 mei
+      { naam: 'Zomervakantie',    van: '2027-07-24', tot: '2027-09-05' },
+      { naam: 'Herfstvakantie',   van: '2027-10-23', tot: '2027-10-31' },
+      { naam: 'Kerstvakantie',    van: '2027-12-25', tot: '2027-12-31' },
+    ],
+    2028: [
+      { naam: 'Kerstvakantie',    van: '2028-01-01', tot: '2028-01-09' },
+      { naam: 'Voorjaarsvakantie',van: '2028-02-26', tot: '2028-03-05' },
+      { naam: 'Meivakantie',      van: '2028-04-29', tot: '2028-05-07' },
+      { naam: 'Zomervakantie',    van: '2028-07-22', tot: '2028-09-03' },
+    ]
+  }
 };
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────
@@ -405,9 +441,9 @@ function isToday(d){ var dd=new Date(d); dd.setHours(0,0,0,0); return dd.getTime
 function parseDate(s){ var p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
 
 // Opzoeken op het jaar van de dag zelf: week 53 / week 1 lopen over de jaargrens heen.
-function vacatieOpDag(d) {
+function vacatieOpDag(d, regio) {
   var ds = dstr(d);
-  var list = SCHOOLVAKANTIES[d.getFullYear()] || [];
+  var list = (SCHOOLVAKANTIES[regio]||{})[d.getFullYear()] || [];
   for(var i=0;i<list.length;i++){
     var v=list[i];
     if(ds>=v.van && ds<=v.tot) return v.naam;
@@ -416,12 +452,14 @@ function vacatieOpDag(d) {
 }
 function feestdag(d){ return (FEESTDAGEN[d.getFullYear()]||{})[dstr(d)] || ''; }
 
+// Per regio de eerste vakantie die in deze week valt: {midden: 'Zomervakantie', zuid: null}
 function weekHeeftVakantie(days){
-  for(var i=0;i<days.length;i++){
-    var v=vacatieOpDag(days[i]);
-    if(v) return v;
-  }
-  return null;
+  var out={};
+  Object.keys(REGIO_NAAM).forEach(function(r){
+    out[r]=null;
+    for(var i=0;i<days.length;i++){ var v=vacatieOpDag(days[i],r); if(v){ out[r]=v; break; } }
+  });
+  return out;
 }
 
 function isoWeekStart(year){
@@ -563,11 +601,11 @@ function renderCalendar(){
     var isCur=w.days.some(isToday);
 
     // Vakantiestreep + dagen
-    var strip='', days='';
+    var stripM='', stripZ='', days='';
     w.days.forEach(function(d,di){
       var fNaam=feestdag(d);
-      var vac=vacatieOpDag(d);
-      strip+='<span'+(vac?' class="on"':'')+'></span>';
+      stripM+='<span'+(vacatieOpDag(d,'midden')?' class="on"':'')+'></span>';
+      stripZ+='<span'+(vacatieOpDag(d,'zuid')?' class="on"':'')+'></span>';
       var sub=fNaam || (di===0||d.getDate()===1 ? MS[d.getMonth()] : di===5?'za':di===6?'zo':'');
       days+='<div class="day'+(di>=5?' wknd':'')+'">'+
         '<span class="dn'+(fNaam?' feest':'')+(isToday(d)?' today':'')+'">'+d.getDate()+'</span>'+
@@ -576,7 +614,14 @@ function renderCalendar(){
 
     // Bijzonderheid: handmatig veld, anders schoolvakantie
     var manualBijz=(w.bijz && !bijzIsFeestdag(w)) ? w.bijz : '';
-    var label=manualBijz || w.schoolvak || '';
+    var sv=w.schoolvak, vacLbl='';
+    if(sv.midden && sv.midden===sv.zuid){
+      vacLbl='<span class="wk-vac"><i class="vd m"></i><i class="vd z"></i>'+esc(sv.midden)+'</span>';
+    } else {
+      if(sv.midden) vacLbl+='<span class="wk-vac"><i class="vd m"></i>'+esc(sv.midden)+' midden</span>';
+      if(sv.zuid)   vacLbl+='<span class="wk-vac"><i class="vd z"></i>'+esc(sv.zuid)+' zuid</span>';
+    }
+    var label=manualBijz ? '<span class="wk-vac">'+esc(manualBijz)+'</span>' : '';
 
     // Wie / status in woorden
     var who, st;
@@ -596,8 +641,9 @@ function renderCalendar(){
     html+='<div class="week-row fam-'+(famKey(w.wie)||'W')+'" data-idx="'+i+'">'+
       '<div class="wk-col"><span class="wk-num'+(isCur?' cur':'')+'">wk '+w.week+'</span>'+
         '<span class="wk-range">'+fmt(w.days[0])+' – '+fmt(w.days[6])+'</span>'+
-        (label?'<span class="wk-vac">'+esc(label)+'</span>':'')+'</div>'+
-      '<div class="days-col"><div class="vac-strip" aria-hidden="true">'+strip+'</div>'+
+        label+vacLbl+'</div>'+
+      '<div class="days-col"><div class="vac-strip m" aria-hidden="true">'+stripM+'</div>'+
+        '<div class="vac-strip z" aria-hidden="true">'+stripZ+'</div>'+
         '<div class="bar '+barCls+'">'+days+'</div></div>'+
       '<div class="info-col"><div class="info-txt">'+who+'<span class="st-txt">'+st+'</span>'+opm+'</div>'+btn+'</div>'+
     '</div>';

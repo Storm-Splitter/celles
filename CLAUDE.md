@@ -33,10 +33,10 @@ The users are older couples: **large text (≥12px everywhere, day numbers 19px)
   - **Colour = wie** (the week's bar): oranje F&S, blauw P&M, groen W&R. Tokens `--f/--p/--w` (+ `-tint`, `-soft`, `-ink`).
   - **Fill = hoe zeker**: solid = ZEKER, diagonal stripes = MISSCHIEN, light tint = no status yet.
   - **Vrij** has its own colour (paars, dashed border, `--vrij*`) so a free week never looks like a couple's.
-  - **Schoolvakantie** = amber strip *above* the days (per day, not per week) + name under the week number. **Feestdag** = red circle on the day. **Vandaag** = ring + black week number.
+  - **Schoolvakantie** = strips *above* the days (per day, not per week), **one per region**: amber = midden (W&R), teal = zuid. Name under the week number, with "midden"/"zuid" when the regions differ that week. Data: `SCHOOLVAKANTIES[regio][jaar]`. **Feestdag** = red circle on the day. **Vandaag** = ring + black week number.
 - **"Wij willen deze week"** on free weeks opens the edit modal pre-filled with the logged-in couple + ZEKER; the user still confirms with Opslaan.
 - **Past weeks hidden** in the current year, but **fully shown** for past years. Driven by `isPast(w)` which respects `YEAR`. `YEAR` defaults to the current year.
-- **Holiday/vacation lookups use the day's own year** (`feestdag(d)`, `vacatieOpDag(d)`), so week 53 / week 1 across New Year show correctly. Add next year's `FEESTDAGEN` / `SCHOOLVAKANTIES` (regio midden, rijksoverheid.nl) each autumn.
+- **Holiday/vacation lookups use the day's own year** (`feestdag(d)`, `vacatieOpDag(d)`), so week 53 / week 1 across New Year show correctly. Add next year's `FEESTDAGEN` / `SCHOOLVAKANTIES` (midden + zuid, rijksoverheid.nl) each autumn.
 - **`bijz` filtered against feestdagen**: a typed "HEMELVAARTSDAG" that is already shown per-day is suppressed. Data unchanged; display only.
 - **Stat cards at the bottom** (vrij + per couple), clickable to filter. Family filter/count excludes weeks that couple released.
 - Design mock-up: claude.ai artifact "Celles planning — kleurvoorstel".
